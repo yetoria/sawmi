@@ -1,0 +1,26 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Next.js
+.next/
+out/
+build/
+
+# Environment
+.env
+.env.local
+.env.production
+.env.*.local
+
+# Supabase
+supabase/.temp/
+
+# Personal Claude preferences — NE PAS COMMITER
+CLAUDE.local.md
+
+# Misc
+.DS_Store
+*.pem
+.vercel
+coverage/
