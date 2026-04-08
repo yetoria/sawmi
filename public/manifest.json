@@ -1,0 +1,10 @@
+{
+  "name": "Sawmi",
+  "short_name": "Sawmi",
+  "description": "Suivi de jeûnes islamiques — calendrier hijri, journal, statistiques.",
+  "start_url": "/app/journal",
+  "display": "standalone",
+  "background_color": "#080b10",
+  "theme_color": "#080b10",
+  "lang": "fr"
+}
