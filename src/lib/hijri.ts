@@ -46,6 +46,15 @@ export function gregorianToHijri(date: Date): HijriDate {
   throw new Error("Calendrier hijri indisponible sur cet environnement");
 }
 
+/** Safe version — retourne null si indisponible. */
+export function tryGregorianToHijri(date: Date): HijriDate | null {
+  try {
+    return gregorianToHijri(date);
+  } catch {
+    return null;
+  }
+}
+
 /** JDN (entier, midi UTC) → Date grégorienne. */
 export function julianDayToGregorian(jdn: number): Date {
   const j = jdn + 32044;

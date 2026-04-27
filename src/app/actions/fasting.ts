@@ -125,6 +125,77 @@ export async function updateFastingEntry(
   return { data: { id: parsed.data.id }, error: null };
 }
 
+export async function upsertFastingEntry(
+  input: unknown,
+): Promise<ActionResult<{ id: string }>> {
+  const user = await getUser();
+  if (!user) return { data: null, error: "Non authentifié" };
+
+  const parsed = fastingEntryCreateSchema.safeParse(input);
+  if (!parsed.success) {
+    return { data: null, error: zodErrorMessage(parsed.error) };
+  }
+
+  const supabase = await createClient();
+  const { data: existing } = await supabase
+    .from("fasting_entries")
+    .select("id")
+    .eq("user_id", user.id)
+    .eq("gregorian_date", parsed.data.gregorian_date)
+    .is("deleted_at", null)
+    .maybeSingle();
+
+  const g = parseISO(parsed.data.gregorian_date);
+  const h = gregorianToHijri(g);
+
+  const payload = {
+    user_id: user.id,
+    gregorian_date: parsed.data.gregorian_date,
+    hijri_day: h.day,
+    hijri_month: h.month,
+    hijri_year: h.year,
+    type: parsed.data.type,
+    status: parsed.data.status,
+    missed_reason: parsed.data.missed_reason ?? null,
+    notes: parsed.data.notes ?? null,
+  };
+
+  if (existing) {
+    const { error } = await supabase
+      .from("fasting_entries")
+      .update(payload)
+      .eq("id", existing.id)
+      .eq("user_id", user.id);
+
+    if (error) {
+      return { data: null, error: error.message };
+    }
+
+    revalidatePath("/app/journal");
+    revalidatePath("/app/calendar");
+    revalidatePath("/app/stats");
+    return { data: { id: existing.id }, error: null };
+  }
+
+  const { data, error } = await supabase
+    .from("fasting_entries")
+    .insert(payload)
+    .select("id")
+    .single();
+
+  if (error || !data) {
+    return {
+      data: null,
+      error: error?.message ?? "Erreur lors de la création",
+    };
+  }
+
+  revalidatePath("/app/journal");
+  revalidatePath("/app/calendar");
+  revalidatePath("/app/stats");
+  return { data: { id: data.id }, error: null };
+}
+
 export async function deleteFastingEntry(
   id: string,
 ): Promise<ActionResult<{ ok: true }>> {

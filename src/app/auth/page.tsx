@@ -1,8 +1,9 @@
 "use client";
 
-import { useSearchParams } from "next/navigation";
-import { Suspense } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useState } from "react";
 
+import { createGuestCredentials } from "@/app/actions/guest-auth";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -15,7 +16,9 @@ import { createClient } from "@/lib/supabase/client";
 
 function AuthInner() {
   const params = useSearchParams();
+  const router = useRouter();
   const err = params.get("error");
+  const [guestError, setGuestError] = useState<string | null>(null);
 
   async function signIn(provider: "google" | "apple") {
     const supabase = createClient();
@@ -26,6 +29,24 @@ function AuthInner() {
         redirectTo: `${origin}/auth/callback`,
       },
     });
+  }
+
+  async function signInAsGuest() {
+    const supabase = createClient();
+    const { email, password, error } = await createGuestCredentials();
+    if (error || !email || !password) {
+      setGuestError(error ?? "Impossible de continuer sans compte. Réessayez.");
+      return;
+    }
+    const { error: signInError } = await supabase.auth.signInWithPassword({
+      email,
+      password,
+    });
+    if (signInError) {
+      setGuestError("Impossible de continuer sans compte. Réessayez.");
+    } else {
+      router.push("/app/journal");
+    }
   }
 
   return (
@@ -43,6 +64,11 @@ function AuthInner() {
               Échec de la connexion. Réessayez.
             </p>
           ) : null}
+          {guestError ? (
+            <p className="text-error text-sm" role="alert">
+              {guestError}
+            </p>
+          ) : null}
           <Button
             type="button"
             className="active:scale-[0.98]"
@@ -57,6 +83,24 @@ function AuthInner() {
             onClick={() => signIn("apple")}
           >
             Continuer avec Apple
+          </Button>
+          <div className="relative my-1">
+            <div className="absolute inset-0 flex items-center">
+              <span className="w-full border-t" />
+            </div>
+            <div className="relative flex justify-center text-xs uppercase">
+              <span className="bg-card px-2 text-muted-foreground">
+                ou
+              </span>
+            </div>
+          </div>
+          <Button
+            type="button"
+            variant="ghost"
+            className="active:scale-[0.98]"
+            onClick={() => signInAsGuest()}
+          >
+            Continuer sans compte
           </Button>
         </CardContent>
       </Card>

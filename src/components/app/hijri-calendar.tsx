@@ -1,32 +1,45 @@
 "use client";
 
-import { getISODay, parseISO } from "date-fns";
+import { getISODay, parseISO, format } from "date-fns";
 import { CaretLeft, CaretRight } from "@phosphor-icons/react";
 
-import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { enumerateHijriMonth } from "@/lib/hijri";
 import type { Database } from "@/types/database";
-import { cn } from "@/lib/utils";
 
 type Status = Database["public"]["Enums"]["fasting_status"];
 
 const WEEKDAYS = ["Lu", "Ma", "Me", "Je", "Ve", "Sa", "Di"] as const;
 
-function statusClass(status: Status | undefined): string {
-  if (!status) return "bg-muted/40 text-muted-foreground";
-  switch (status) {
-    case "completed":
-      return "bg-emerald-500/20 text-emerald-300 ring-1 ring-emerald-500/40";
-    case "broken":
-      return "bg-amber-500/20 text-amber-200 ring-1 ring-amber-500/40";
-    case "missed":
-      return "bg-red-500/20 text-red-200 ring-1 ring-red-500/40";
-    case "qadaa_done":
-      return "bg-primary/20 text-primary ring-1 ring-primary/40";
-    default:
-      return "bg-muted/40";
-  }
+function specialDayLabel(month: number, day: number): string | null {
+  if (month === 1 && day === 10) return "Ashura";
+  if (month === 12 && day === 9) return "Arafat";
+  if (day >= 13 && day <= 15) return "Bid";
+  return null;
 }
+
+const HIJRI_MONTHS_FR = [
+  "",
+  "Muharram",
+  "Safar",
+  "Rabiʿ I",
+  "Rabiʿ II",
+  "Joumada I",
+  "Joumada II",
+  "Rajab",
+  "Chaʿban",
+  "Ramadan",
+  "Chawwal",
+  "Dhu al-Qaʿda",
+  "Dhu al-Hijja",
+] as const;
+
+const STATUS_DOT: Record<Status, string> = {
+  completed: "bg-status-completed-text",
+  broken: "bg-status-broken-text",
+  missed: "bg-status-missed-text",
+  qadaa_done: "bg-status-qadaa-text",
+};
 
 type Props = {
   hijriYear: number;
@@ -45,7 +58,14 @@ export function HijriCalendar({
   onNavigate,
   onSelectDay,
 }: Props) {
-  const days = enumerateHijriMonth(hijriYear, hijriMonth);
+  let days: { hijriDay: number; gregorianDate: string }[] = [];
+  let calendarError = false;
+  try {
+    days = enumerateHijriMonth(hijriYear, hijriMonth);
+  } catch {
+    calendarError = true;
+  }
+
   const first = days[0] ? parseISO(days[0].gregorianDate) : new Date();
   const leading = (getISODay(first) + 6) % 7;
 
@@ -69,60 +89,106 @@ export function HijriCalendar({
     onNavigate(y, m);
   }
 
+  const todayStr = format(new Date(), "yyyy-MM-dd");
+  const monthLabel = `${HIJRI_MONTHS_FR[hijriMonth] ?? ""} ${hijriYear} AH`;
+
+  if (calendarError) {
+    return (
+      <div className="rounded-xl border border-border bg-card p-6 text-center text-sm text-muted-foreground">
+        Calendrier indisponible sur cet appareil.
+      </div>
+    );
+  }
+
   return (
-    <div className="space-y-3">
-      <div className="flex items-center justify-between gap-2">
-        <Button
+    <div className="space-y-4">
+      <div className="flex items-center justify-between">
+        <button
           type="button"
-          variant="outline"
-          size="icon"
-          className="shrink-0"
-          aria-label="Mois hijri précédent"
           onClick={prevMonth}
+          className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-card text-foreground transition-colors hover:bg-muted active:scale-[0.98]"
+          aria-label="Mois précédent"
         >
-          <CaretLeft className="size-5" weight="bold" />
-        </Button>
-        <p className="text-center text-sm font-medium">
-          {hijriMonth}/{hijriYear} AH
-        </p>
-        <Button
+          <CaretLeft className="size-4" weight="bold" />
+        </button>
+        <h2 className="text-sm font-semibold tracking-tight text-foreground">
+          {monthLabel}
+        </h2>
+        <button
           type="button"
-          variant="outline"
-          size="icon"
-          className="shrink-0"
-          aria-label="Mois hijri suivant"
           onClick={nextMonth}
+          className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-card text-foreground transition-colors hover:bg-muted active:scale-[0.98]"
+          aria-label="Mois suivant"
         >
-          <CaretRight className="size-5" weight="bold" />
-        </Button>
+          <CaretRight className="size-4" weight="bold" />
+        </button>
       </div>
 
-      <div className="grid grid-cols-7 gap-1 text-center text-[0.65rem] font-medium text-muted-foreground">
+      <div className="grid grid-cols-7 gap-1 text-center">
         {WEEKDAYS.map((d) => (
-          <div key={d}>{d}</div>
+          <div
+            key={d}
+            className="pb-1 text-[0.65rem] font-medium uppercase tracking-wider text-muted-foreground"
+          >
+            {d}
+          </div>
         ))}
       </div>
 
-      <div className="grid grid-cols-7 gap-1">
+      <div className="grid grid-cols-7 gap-2">
         {Array.from({ length: leading }, (_, i) => (
           <div key={`pad-${String(i)}`} />
         ))}
         {days.map((d) => {
           const st = entries[d.gregorianDate];
           const sel = selectedGregorian === d.gregorianDate;
+          const isToday = d.gregorianDate === todayStr;
+          const isFuture = d.gregorianDate > todayStr;
+          const weekday = getISODay(parseISO(d.gregorianDate));
+          const isMonday = weekday === 1;
+          const isThursday = weekday === 4;
+          const special = specialDayLabel(hijriMonth, d.hijriDay);
+
           return (
             <button
               key={d.gregorianDate}
               type="button"
-              onClick={() => onSelectDay(d.gregorianDate)}
+              disabled={isFuture}
+              onClick={() => !isFuture && onSelectDay(d.gregorianDate)}
               className={cn(
-                "flex h-11 flex-col items-center justify-center rounded-lg text-xs font-medium transition-transform active:scale-[0.98]",
-                statusClass(st),
-                sel &&
-                  "ring-2 ring-primary ring-offset-2 ring-offset-background",
+                "relative flex aspect-square flex-col items-center justify-center gap-0.5 rounded-xl border text-xs font-medium transition-all",
+                isFuture && "cursor-not-allowed opacity-40",
+                !isFuture && "active:scale-[0.96]",
+                isToday && !sel && "border-foreground",
+                sel && !isToday && "border-foreground ring-1 ring-foreground",
+                !isToday && !sel && !isFuture && "border-border bg-card hover:border-muted-foreground/30",
+                st === "completed" && !sel && "bg-status-completed-bg",
+                st === "broken" && !sel && "bg-status-broken-bg",
+                st === "missed" && !sel && "bg-status-missed-bg",
+                st === "qadaa_done" && !sel && "bg-status-qadaa-bg",
               )}
             >
-              <span>{d.hijriDay}</span>
+              <span
+                className={cn(
+                  "text-sm font-medium",
+                  (isMonday || isThursday) && !isFuture ? "text-primary" : "text-foreground",
+                )}
+              >
+                {d.hijriDay}
+              </span>
+              {special && !isFuture ? (
+                <span className="text-[0.55rem] leading-none text-primary/80">
+                  {special}
+                </span>
+              ) : (isMonday || isThursday) && !isFuture ? (
+                <span className="text-[0.55rem] leading-none text-primary/80">
+                  {isMonday ? "Lu" : "Je"}
+                </span>
+              ) : st ? (
+                <span className={cn("h-1.5 w-1.5 rounded-full", STATUS_DOT[st])} />
+              ) : (
+                <span className="h-1.5 w-1.5 rounded-full bg-transparent" />
+              )}
             </button>
           );
         })}

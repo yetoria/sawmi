@@ -24,3 +24,18 @@ CLAUDE.local.md
 *.pem
 .vercel
 coverage/
+
+# Logs & build info
+*.log
+tsconfig.tsbuildinfo
+
+# Agent tooling & local preferences
+.agents/
+.claude/
+.continue/
+.caveman/
+skills/
+AGENTS.md
+
+# Native mobile (separate repo)
+ios/

@@ -1,5 +1,5 @@
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { gregorianToHijri } from "@/lib/hijri";
+import { tryGregorianToHijri } from "@/lib/hijri";
 import { fetchPrayerTimes } from "@/lib/mawaqit";
 import { createClient } from "@/lib/supabase/server";
 
@@ -17,7 +17,7 @@ const HIJRI_MONTHS_FR = [
   "Chawwal",
   "Dhu al-Qaʿda",
   "Dhu al-Hijja",
-];
+] as const;
 
 export async function TopBar() {
   const supabase = await createClient();
@@ -34,8 +34,10 @@ export async function TopBar() {
     .maybeSingle();
 
   const today = new Date();
-  const h = gregorianToHijri(today);
-  const hijriLabel = `${h.day} ${HIJRI_MONTHS_FR[h.month] ?? ""} ${h.year} AH`;
+  const h = tryGregorianToHijri(today);
+  const hijriLabel = h
+    ? `${h.day} ${HIJRI_MONTHS_FR[h.month] ?? ""} ${h.year} AH`
+    : "Calendrier indisponible";
 
   let suhoor: string | null = null;
   let maghrib: string | null = null;
@@ -58,19 +60,19 @@ export async function TopBar() {
   const initial = profile?.display_name?.slice(0, 1).toUpperCase() ?? "?";
 
   return (
-    <header className="sticky top-0 z-30 border-b border-border bg-background/90 px-4 py-3 backdrop-blur-md">
+    <header className="sticky top-0 z-30 border-b border-border bg-card/95 px-4 py-3">
       <div className="mx-auto flex max-w-[480px] items-center justify-between gap-2">
         <div className="min-w-0 flex-1 text-center">
-          <p className="truncate text-sm font-medium tracking-tight">
+          <p className="truncate text-sm font-semibold tracking-tight text-foreground">
             {hijriLabel}
           </p>
           {suhoor && maghrib ? (
-            <p className="text-muted-foreground truncate text-xs">
+            <p className="truncate text-xs text-muted-foreground">
               Suhoor {suhoor} · Iftar {maghrib}
             </p>
           ) : (
-            <p className="text-muted-foreground text-xs">
-              Horaires — configurez Mawaqit dans Paramètres
+            <p className="text-xs text-muted-foreground">
+              Configurez Mawaqit dans Paramètres
             </p>
           )}
         </div>
@@ -80,7 +82,7 @@ export async function TopBar() {
           ) : null}
           <AvatarFallback>
             <span className="sr-only">{profile?.display_name ?? "Profil"}</span>
-            <span className="text-sm font-medium">{initial}</span>
+            <span className="text-sm font-medium text-foreground">{initial}</span>
           </AvatarFallback>
         </Avatar>
       </div>

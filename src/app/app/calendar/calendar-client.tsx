@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 
 import { HijriCalendar } from "@/components/app/hijri-calendar";
+import { DaySheet } from "@/components/app/day-sheet";
 import type { Database } from "@/types/database";
 
 type Row = Database["public"]["Tables"]["fasting_entries"]["Row"];
@@ -18,6 +19,7 @@ export function CalendarClient({ initialYear, initialMonth, entries }: Props) {
   const [y, setY] = useState(initialYear);
   const [m, setM] = useState(initialMonth);
   const [selected, setSelected] = useState<string | null>(null);
+  const [sheetOpen, setSheetOpen] = useState(false);
 
   const map = useMemo(() => {
     const record: Record<string, Status> = {};
@@ -27,19 +29,17 @@ export function CalendarClient({ initialYear, initialMonth, entries }: Props) {
     return record;
   }, [entries]);
 
-  const filtered = useMemo(
-    () => entries.filter((e) => e.hijri_year === y && e.hijri_month === m),
-    [entries, y, m],
-  );
+  const selectedEntry = useMemo(() => {
+    if (!selected) return null;
+    return entries.find((e) => e.gregorian_date === selected && !e.deleted_at) ?? null;
+  }, [entries, selected]);
 
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Calendrier</h1>
-        <p className="text-muted-foreground text-sm">
-          Vue mensuelle hijri · {filtered.length} entrée
-          {filtered.length > 1 ? "s" : ""} sur ce mois
-        </p>
+        <h1 className="font-sans text-2xl font-semibold tracking-tight text-foreground">
+          Calendrier
+        </h1>
       </div>
 
       <HijriCalendar
@@ -53,15 +53,19 @@ export function CalendarClient({ initialYear, initialMonth, entries }: Props) {
         }}
         onSelectDay={(d) => {
           setSelected(d);
+          setSheetOpen(true);
         }}
       />
 
-      {selected ? (
-        <p className="text-muted-foreground text-sm">
-          Jour grégorien sélectionné : {selected} — utilisez le Journal pour
-          saisir ou modifier une entrée.
-        </p>
-      ) : null}
+      <DaySheet
+        open={sheetOpen}
+        onOpenChange={(v) => {
+          setSheetOpen(v);
+          if (!v) setSelected(null);
+        }}
+        date={selected ?? ""}
+        entry={selectedEntry}
+      />
     </div>
   );
 }

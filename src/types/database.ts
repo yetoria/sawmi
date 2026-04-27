@@ -102,6 +102,72 @@ export type Database = {
           fasting_recommended: boolean;
         };
       };
+      prayer_entries: {
+        Row: {
+          id: string;
+          user_id: string;
+          gregorian_date: string;
+          fajr_status: Database["public"]["Enums"]["prayer_status"] | null;
+          dhuhr_status: Database["public"]["Enums"]["prayer_status"] | null;
+          asr_status: Database["public"]["Enums"]["prayer_status"] | null;
+          maghrib_status: Database["public"]["Enums"]["prayer_status"] | null;
+          isha_status: Database["public"]["Enums"]["prayer_status"] | null;
+          notes: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          user_id: string;
+          gregorian_date: string;
+          fajr_status?: Database["public"]["Enums"]["prayer_status"] | null;
+          dhuhr_status?: Database["public"]["Enums"]["prayer_status"] | null;
+          asr_status?: Database["public"]["Enums"]["prayer_status"] | null;
+          maghrib_status?: Database["public"]["Enums"]["prayer_status"] | null;
+          isha_status?: Database["public"]["Enums"]["prayer_status"] | null;
+          notes?: string | null;
+        };
+        Update: Partial<
+          Omit<
+            Database["public"]["Tables"]["prayer_entries"]["Row"],
+            "id" | "user_id" | "created_at"
+          >
+        >;
+      };
+      quran_entries: {
+        Row: {
+          id: string;
+          user_id: string;
+          gregorian_date: string;
+          pages_read: number;
+          verses_read: number;
+          surah_start: number | null;
+          ayah_start: number | null;
+          surah_end: number | null;
+          ayah_end: number | null;
+          type: Database["public"]["Enums"]["quran_entry_type"];
+          notes: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          user_id: string;
+          gregorian_date: string;
+          pages_read?: number;
+          verses_read?: number;
+          surah_start?: number | null;
+          ayah_start?: number | null;
+          surah_end?: number | null;
+          ayah_end?: number | null;
+          type?: Database["public"]["Enums"]["quran_entry_type"];
+          notes?: string | null;
+        };
+        Update: Partial<
+          Omit<
+            Database["public"]["Tables"]["quran_entries"]["Row"],
+            "id" | "user_id" | "created_at"
+          >
+        >;
+      };
     };
     Enums: {
       fasting_type:
@@ -117,6 +183,8 @@ export type Database = {
         | "intentional"
         | "menstruation"
         | "other";
+      prayer_status: "on_time" | "late" | "mosque" | "missed" | "excused";
+      quran_entry_type: "reading" | "memorization" | "review";
     };
   };
 };

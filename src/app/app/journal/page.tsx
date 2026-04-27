@@ -1,7 +1,8 @@
 import { JournalClient } from "@/app/app/journal/journal-client";
 import { computeQadaaBalance } from "@/lib/qadaa";
-import { gregorianToHijri } from "@/lib/hijri";
+import { tryGregorianToHijri } from "@/lib/hijri";
 import { createClient } from "@/lib/supabase/server";
+import { subDays, format } from "date-fns";
 
 export default async function JournalPage() {
   const supabase = await createClient();
@@ -11,17 +12,24 @@ export default async function JournalPage() {
   if (!user) return null;
 
   const today = new Date();
-  const h = gregorianToHijri(today);
+  const h = tryGregorianToHijri(today);
+  if (!h) {
+    return (
+      <div className="rounded-xl border border-border bg-card p-6 text-center text-sm text-muted-foreground">
+        Calendrier indisponible sur cet appareil.
+      </div>
+    );
+  }
+  const since = format(subDays(today, 30), "yyyy-MM-dd");
 
-  const [{ data: entries }, { data: debt }, { data: allForQadaa }] =
+  const [{ data: recentEntries }, { data: debt }, { data: allForQadaa }] =
     await Promise.all([
       supabase
         .from("fasting_entries")
         .select("*")
         .eq("user_id", user.id)
         .is("deleted_at", null)
-        .eq("hijri_year", h.year)
-        .eq("hijri_month", h.month)
+        .gte("gregorian_date", since)
         .order("gregorian_date", { ascending: false }),
       supabase
         .from("qadaa_debts")
@@ -30,7 +38,7 @@ export default async function JournalPage() {
         .maybeSingle(),
       supabase
         .from("fasting_entries")
-        .select("status, deleted_at")
+        .select("status, deleted_at, gregorian_date")
         .eq("user_id", user.id),
     ]);
 
@@ -40,13 +48,22 @@ export default async function JournalPage() {
   });
 
   const monthCompletedCount =
-    entries?.filter((e) => e.status === "completed").length ?? 0;
+    (allForQadaa ?? []).filter(
+      (e) =>
+        !e.deleted_at &&
+        e.status === "completed" &&
+        (() => {
+          const hd = tryGregorianToHijri(new Date(e.gregorian_date + "T12:00:00"));
+          return hd ? hd.year === h.year && hd.month === h.month : false;
+        })(),
+    ).length;
 
   return (
     <JournalClient
       hijriYear={h.year}
       hijriMonth={h.month}
-      entries={entries ?? []}
+      hijriDay={h.day}
+      entries={recentEntries ?? []}
       qadaaBalance={qadaaBalance}
       monthCompletedCount={monthCompletedCount}
     />

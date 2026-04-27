@@ -5,10 +5,11 @@
 @custom-variant dark (&:is(.dark *));
 @custom-variant light (&:is(.light *));
 
-/* Sawmi tokens — docs/conventions-ui.md */
 @theme inline {
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-geist-sans), "SF Pro Display", "Helvetica Neue", "Switzer", sans-serif;
+  --font-mono: var(--font-geist-mono), "SF Mono", "JetBrains Mono", monospace;
+  --font-serif: "Newsreader", "Playfair Display", "Instrument Serif", serif;
+
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -27,67 +28,83 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  --color-gold: var(--gold);
-  --color-gold-muted: var(--gold-muted);
-  --color-success: var(--success);
-  --color-warning: var(--warning);
-  --color-error: var(--error);
+
+  --color-status-completed-bg: var(--status-completed-bg);
+  --color-status-completed-text: var(--status-completed-text);
+  --color-status-broken-bg: var(--status-broken-bg);
+  --color-status-broken-text: var(--status-broken-text);
+  --color-status-missed-bg: var(--status-missed-bg);
+  --color-status-missed-text: var(--status-missed-text);
+  --color-status-qadaa-bg: var(--status-qadaa-bg);
+  --color-status-qadaa-text: var(--status-qadaa-text);
+
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) * 1.4);
 }
 
-/* Dark (default Sawmi) */
-:root,
-.dark {
-  --gold: #c9a96e;
-  --gold-muted: #8a6d3f;
-  --gold-subtle: rgba(201, 169, 110, 0.15);
-  --success: #4caf7d;
-  --error: #e85c5c;
-  --warning: #f0a84e;
-  --background: #080b10;
-  --foreground: #f0ece4;
-  --card: #0e1218;
-  --card-foreground: #f0ece4;
-  --popover: #141920;
-  --popover-foreground: #f0ece4;
-  --primary: #c9a96e;
-  --primary-foreground: #1a1612;
-  --secondary: #141920;
-  --secondary-foreground: #f0ece4;
-  --muted: #1a222c;
-  --muted-foreground: rgba(240, 236, 228, 0.45);
-  --accent: rgba(201, 169, 110, 0.12);
-  --accent-foreground: #f0ece4;
-  --destructive: #e85c5c;
-  --border: rgba(201, 169, 110, 0.2);
-  --input: rgba(201, 169, 110, 0.25);
-  --ring: #c9a96e;
+/* Light (default) */
+:root {
+  --background: #FBFBFA;
+  --foreground: #111111;
+  --card: #FFFFFF;
+  --card-foreground: #111111;
+  --popover: #FFFFFF;
+  --popover-foreground: #111111;
+  --primary: #111111;
+  --primary-foreground: #FFFFFF;
+  --secondary: #F7F6F3;
+  --secondary-foreground: #111111;
+  --muted: #F7F6F3;
+  --muted-foreground: #787774;
+  --accent: #F7F6F3;
+  --accent-foreground: #111111;
+  --destructive: #9F2F2D;
+  --border: #EAEAEA;
+  --input: #EAEAEA;
+  --ring: #111111;
   --radius: 0.625rem;
+
+  --status-completed-bg: #EDF3EC;
+  --status-completed-text: #346538;
+  --status-broken-bg: #FBF3DB;
+  --status-broken-text: #956400;
+  --status-missed-bg: #FDEBEC;
+  --status-missed-text: #9F2F2D;
+  --status-qadaa-bg: #E1F3FE;
+  --status-qadaa-text: #1F6C9F;
 }
 
-/* Light */
-.light {
-  --background: #f8f5f0;
-  --foreground: #1a1612;
-  --card: #ffffff;
-  --card-foreground: #1a1612;
-  --popover: #ffffff;
-  --popover-foreground: #1a1612;
-  --primary: #8a6d3f;
-  --primary-foreground: #f8f5f0;
-  --secondary: #f0ece4;
-  --secondary-foreground: #1a1612;
-  --muted: #f0ece4;
-  --muted-foreground: rgba(26, 22, 18, 0.5);
-  --accent: rgba(139, 109, 63, 0.12);
-  --accent-foreground: #1a1612;
-  --destructive: #c53030;
-  --border: rgba(139, 109, 63, 0.2);
-  --input: rgba(139, 109, 63, 0.25);
-  --ring: #8a6d3f;
+/* Dark */
+.dark {
+  --background: #0e0e0e;
+  --foreground: #f0ece4;
+  --card: #141414;
+  --card-foreground: #f0ece4;
+  --popover: #1a1a1a;
+  --popover-foreground: #f0ece4;
+  --primary: #f0ece4;
+  --primary-foreground: #0e0e0e;
+  --secondary: #1a1a1a;
+  --secondary-foreground: #f0ece4;
+  --muted: #1a1a1a;
+  --muted-foreground: #787774;
+  --accent: #1a1a1a;
+  --accent-foreground: #f0ece4;
+  --destructive: #e85c5c;
+  --border: rgba(255,255,255,0.08);
+  --input: rgba(255,255,255,0.12);
+  --ring: #f0ece4;
+
+  --status-completed-bg: #1a2f1a;
+  --status-completed-text: #6fc97a;
+  --status-broken-bg: #2f2a1a;
+  --status-broken-text: #e8c76a;
+  --status-missed-bg: #2f1a1a;
+  --status-missed-text: #e87a7a;
+  --status-qadaa-bg: #1a252f;
+  --status-qadaa-text: #7ab8e8;
 }
 
 @layer base {
@@ -96,6 +113,7 @@
   }
   body {
     @apply min-h-[100dvh] bg-background text-foreground antialiased;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
   html {
     @apply font-sans;

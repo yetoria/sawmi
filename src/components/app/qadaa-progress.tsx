@@ -12,20 +12,20 @@ export function QadaaProgress({ balance, className }: Props) {
   return (
     <div className={cn("space-y-2", className)}>
       <div className="flex items-baseline justify-between gap-2">
-        <p className="text-sm font-medium">Dette Qadaʾ</p>
-        <p className="text-muted-foreground text-sm tabular-nums">
+        <p className="text-sm font-medium text-foreground">Dette Qadaʾ</p>
+        <p className="text-sm tabular-nums text-muted-foreground">
           {balance} jour{balance > 1 ? "s" : ""}
         </p>
       </div>
       <div
-        className="bg-muted h-2 overflow-hidden rounded-full"
+        className="h-2 overflow-hidden rounded-lg bg-muted"
         role="progressbar"
         aria-valuenow={balance}
         aria-valuemin={0}
         aria-valuemax={cap}
       >
         <div
-          className="bg-primary h-full transition-[width]"
+          className="h-full rounded-lg bg-foreground transition-[width] duration-500"
           style={{ width: `${pct}%` }}
         />
       </div>

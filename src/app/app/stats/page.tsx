@@ -1,6 +1,6 @@
 import { YearHeatmap } from "@/components/app/year-heatmap";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { gregorianToHijri } from "@/lib/hijri";
+import { tryGregorianToHijri } from "@/lib/hijri";
 import { computeYearStats } from "@/lib/stats";
 import { createClient } from "@/lib/supabase/server";
 
@@ -11,7 +11,15 @@ export default async function StatsPage() {
   } = await supabase.auth.getUser();
   if (!user) return null;
 
-  const hijriYear = gregorianToHijri(new Date()).year;
+  const h = tryGregorianToHijri(new Date());
+  if (!h) {
+    return (
+      <div className="rounded-xl border border-border bg-card p-6 text-center text-sm text-muted-foreground">
+        Calendrier indisponible sur cet appareil.
+      </div>
+    );
+  }
+  const hijriYear = h.year;
 
   const { data: entries } = await supabase
     .from("fasting_entries")
